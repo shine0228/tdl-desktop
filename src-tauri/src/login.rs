@@ -100,17 +100,28 @@ fn check_login_status_with_tdl(
         .stderr(Stdio::piped())
         .stdin(Stdio::null());
 
-    let _database_guard = tdl_database_guard_for_quick_task()?;
+    let _database_guard = match tdl_database_guard_for_quick_task() {
+        Ok(guard) => guard,
+        Err(error) => {
+            return Ok(login_status(
+                true,
+                "本机存在 tdl Telegram 登录态；在线验证暂时不可用。",
+                Some(error),
+                None,
+                None,
+            ));
+        }
+    };
     let output = match run_with_timeout(command, LOGIN_CHECK_TIMEOUT) {
         Ok(output) => output,
         Err(error) => {
             let lower_error = error.to_ascii_lowercase();
             let message = if lower_error.contains("超时") || lower_error.contains("timeout") {
-                "连接 Telegram 超时，请检查网络或代理设置。"
+                "本机存在 tdl Telegram 登录态；在线验证超时。"
             } else {
-                "无法确认 Telegram 登录状态。"
+                "本机存在 tdl Telegram 登录态；在线验证暂时不可用。"
             };
-            return Ok(login_status(false, message, Some(error), None, None));
+            return Ok(login_status(true, message, Some(error), None, None));
         }
     };
 
@@ -127,18 +138,26 @@ fn check_login_status_with_tdl(
 
     let detail = output_detail(&output.stdout, &output.stderr);
     let lower_detail = detail.to_ascii_lowercase();
-    let message = if lower_detail.contains("not authorized") {
-        "tdl 尚未登录 Telegram。"
-    } else if lower_detail.contains("context deadline exceeded")
+    if lower_detail.contains("not authorized") {
+        return Ok(login_status(
+            false,
+            "tdl 尚未登录 Telegram。",
+            (!detail.is_empty()).then_some(detail),
+            None,
+            None,
+        ));
+    }
+
+    let message = if lower_detail.contains("context deadline exceeded")
         || lower_detail.contains("dial failed")
     {
-        "无法连接 Telegram，请检查网络或代理设置。"
+        "本机存在 tdl Telegram 登录态；在线验证无法连接 Telegram。"
     } else {
-        "无法确认 Telegram 登录状态。"
+        "本机存在 tdl Telegram 登录态；在线验证暂时不可用。"
     };
 
     Ok(login_status(
-        false,
+        true,
         message,
         (!detail.is_empty()).then_some(detail),
         None,

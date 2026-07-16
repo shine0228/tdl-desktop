@@ -162,6 +162,11 @@ export function SettingsWorkspace({
             <input value={config.tdlStorage || ""} onChange={(event) => void onSaveConfig({ ...config, tdlStorage: event.target.value })} placeholder="type=bolt,path=C:\\Users\\me\\.tdl\\data" />
           </label>
           <p className="settings-help">{t("tdlStorageHelp")}</p>
+          <label className="field compact">
+            <span>{t("tdlProxy")}</span>
+            <input value={config.tdlProxy || ""} onChange={(event) => void onSaveConfig({ ...config, tdlProxy: event.target.value })} placeholder="http://127.0.0.1:7890" />
+          </label>
+          <p className="settings-help">{t("tdlProxyHelp")}</p>
         </section>
 
         <section className="settings-card">

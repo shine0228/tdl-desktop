@@ -121,6 +121,7 @@ fn default_config() -> AppConfig {
         desktop_update_url: String::new(),
         tdl_namespace: "default".into(),
         tdl_storage: String::new(),
+        tdl_proxy: String::new(),
     }
 }
 
