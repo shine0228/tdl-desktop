@@ -26,6 +26,8 @@ pub struct AppConfig {
     pub tdl_namespace: String,
     #[serde(default)]
     pub tdl_storage: String,
+    #[serde(default)]
+    pub tdl_proxy: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -18,6 +18,7 @@ export interface AppConfig {
   desktopUpdateUrl?: string;
   tdlNamespace?: string;
   tdlStorage?: string;
+  tdlProxy?: string;
 }
 
 export interface TdlInfo {

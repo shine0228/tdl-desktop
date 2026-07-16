@@ -30,6 +30,12 @@ pub fn tdl_global_args(config: &AppConfig) -> Vec<String> {
             config.tdl_storage.trim().to_string(),
         ]);
     }
+    if !config.tdl_proxy.trim().is_empty() {
+        args.extend([
+            "--proxy".to_string(),
+            config.tdl_proxy.trim().to_string(),
+        ]);
+    }
     args
 }
 
@@ -42,6 +48,7 @@ pub fn prepend_tdl_global_args(config: &AppConfig, args: Vec<String>) -> Vec<Str
 pub fn add_missing_raw_global_args(config: &AppConfig, mut args: Vec<String>) -> Vec<String> {
     let has_namespace = has_flag_value(&args, "--ns") || has_flag_value(&args, "-n");
     let has_storage = has_flag_value(&args, "--storage");
+    let has_proxy = has_flag_value(&args, "--proxy");
 
     let mut prefix = Vec::new();
     if !has_namespace {
@@ -54,6 +61,12 @@ pub fn add_missing_raw_global_args(config: &AppConfig, mut args: Vec<String>) ->
         prefix.extend([
             "--storage".to_string(),
             config.tdl_storage.trim().to_string(),
+        ]);
+    }
+    if !has_proxy && !config.tdl_proxy.trim().is_empty() {
+        prefix.extend([
+            "--proxy".to_string(),
+            config.tdl_proxy.trim().to_string(),
         ]);
     }
     prefix.append(&mut args);
@@ -144,6 +157,7 @@ mod tests {
             desktop_update_url: String::new(),
             tdl_namespace: namespace.into(),
             tdl_storage: storage.into(),
+            tdl_proxy: String::new(),
         }
     }
 
