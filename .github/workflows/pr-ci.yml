@@ -37,6 +37,9 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
 
+      - name: Fetch bundled tdl
+        run: npm run fetch:tdl
+
       - name: Lint frontend
         run: npm run lint
 
