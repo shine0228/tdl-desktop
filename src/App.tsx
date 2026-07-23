@@ -8,6 +8,8 @@ import {
   FolderOpen,
   Link as LinkIcon,
   ListChecks,
+  PanelLeftClose,
+  PanelLeftOpen,
   Play,
   RefreshCcw,
   Settings2,
@@ -71,6 +73,7 @@ const DEFAULT_CONFIG: AppConfig = {
 
 const AUTO_CHAT_REFRESH_MS = 60_000;
 const AUTO_PREVIEW_CONCURRENCY = 1;
+const SIDEBAR_COLLAPSED_STORAGE_KEY = "tdl-desktop.sidebarCollapsed";
 
 const DOWNLOAD_PRESETS = [
   { key: "stable", label: "presetStable", limit: 2, threads: 2, pool: 4 },
@@ -87,6 +90,24 @@ const DOWNLOAD_PRESETS = [
 
 function inTauri() {
   return typeof window !== "undefined" && Boolean(window.__TAURI_INTERNALS__);
+}
+
+function readSidebarCollapsedPreference() {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function writeSidebarCollapsedPreference(value: boolean) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(SIDEBAR_COLLAPSED_STORAGE_KEY, String(value));
+  } catch {
+    // Ignore unavailable storage; the in-memory state still works for this session.
+  }
 }
 
 function splitLines(value: string) {
@@ -168,6 +189,7 @@ function App() {
   const [tdl, setTdl] = useState<TdlInfo | null>(null);
   const [history, setHistory] = useState<DownloadRecord[]>([]);
   const [mode, setMode] = useState<AppMode>("links");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(readSidebarCollapsedPreference);
   const [linksText, setLinksText] = useState("");
   const [filesText, setFilesText] = useState("");
   const rawArgs = "download ";
@@ -299,6 +321,10 @@ function App() {
   useTauriEvent<DownloadEvent>("download-event", handleDownloadEvent);
   useTauriEvent<LoginEvent>("login-event", handleLoginEvent);
   useTauriEvent<TdlUpdateEvent>("tdl-update-event", handleTdlUpdateEvent);
+
+  useEffect(() => {
+    writeSidebarCollapsedPreference(sidebarCollapsed);
+  }, [sidebarCollapsed]);
 
   useEffect(() => {
     if (!config.lastDirectory) return;
@@ -1119,37 +1145,90 @@ function App() {
       : running
         ? t("running")
         : "-";
+  const sidebarToggleLabel = sidebarCollapsed ? t("expandSidebar") : t("collapseSidebar");
   return (
-    <main className="app-shell">
-      <aside className="app-sidebar">
+    <main className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
+      <aside className={`app-sidebar ${sidebarCollapsed ? "collapsed" : ""}`}>
         <header className="sidebar-header">
           <h1>TDL Desktop</h1>
+          <button
+            className="sidebar-toggle"
+            type="button"
+            onClick={() => setSidebarCollapsed((current) => !current)}
+            aria-label={sidebarToggleLabel}
+            aria-pressed={sidebarCollapsed}
+            title={sidebarToggleLabel}
+          >
+            {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+          </button>
         </header>
 
-        <nav className="nav-menu">
-          <button className={`nav-item ${mode === "links" ? "active" : ""}`} onClick={() => setMode("links")}>
+        <nav className="nav-menu" aria-label={t("mainNavigation")}>
+          <button
+            className={`nav-item ${mode === "links" ? "active" : ""}`}
+            type="button"
+            onClick={() => setMode("links")}
+            aria-label={t("linkDownload")}
+            aria-current={mode === "links" ? "page" : undefined}
+            title={t("linkDownload")}
+          >
             <LinkIcon size={18} />
-            {t("linkDownload")}
+            <span className="nav-label">{t("linkDownload")}</span>
           </button>
-          <button className={`nav-item ${mode === "json" ? "active" : ""}`} onClick={() => setMode("json")}>
+          <button
+            className={`nav-item ${mode === "json" ? "active" : ""}`}
+            type="button"
+            onClick={() => setMode("json")}
+            aria-label={t("jsonImport")}
+            aria-current={mode === "json" ? "page" : undefined}
+            title={t("jsonImport")}
+          >
             <FileJson size={18} />
-            {t("jsonImport")}
+            <span className="nav-label">{t("jsonImport")}</span>
           </button>
-          <button className={`nav-item ${mode === "chat" ? "active" : ""}`} onClick={() => setMode("chat")}>
+          <button
+            className={`nav-item ${mode === "chat" ? "active" : ""}`}
+            type="button"
+            onClick={() => setMode("chat")}
+            aria-label={t("chatBrowse")}
+            aria-current={mode === "chat" ? "page" : undefined}
+            title={t("chatBrowse")}
+          >
             <Bot size={18} />
-            {t("chatBrowse")}
+            <span className="nav-label">{t("chatBrowse")}</span>
           </button>
-          <button className={`nav-item ${mode === "history" ? "active" : ""}`} onClick={() => setMode("history")}>
+          <button
+            className={`nav-item ${mode === "history" ? "active" : ""}`}
+            type="button"
+            onClick={() => setMode("history")}
+            aria-label={t("taskHistory")}
+            aria-current={mode === "history" ? "page" : undefined}
+            title={t("taskHistory")}
+          >
             <ListChecks size={18} />
-            {t("taskHistory")}
+            <span className="nav-label">{t("taskHistory")}</span>
           </button>
-          <button className={`nav-item ${mode === "docs" ? "active" : ""}`} onClick={() => setMode("docs")}>
+          <button
+            className={`nav-item ${mode === "docs" ? "active" : ""}`}
+            type="button"
+            onClick={() => setMode("docs")}
+            aria-label={t("operationDoc")}
+            aria-current={mode === "docs" ? "page" : undefined}
+            title={t("operationDoc")}
+          >
             <File size={18} />
-            {t("operationDoc")}
+            <span className="nav-label">{t("operationDoc")}</span>
           </button>
-          <button className={`nav-item ${mode === "settings" ? "active" : ""}`} onClick={() => setMode("settings")}>
+          <button
+            className={`nav-item ${mode === "settings" ? "active" : ""}`}
+            type="button"
+            onClick={() => setMode("settings")}
+            aria-label={t("settings")}
+            aria-current={mode === "settings" ? "page" : undefined}
+            title={t("settings")}
+          >
             <SlidersHorizontal size={18} />
-            {t("settings")}
+            <span className="nav-label">{t("settings")}</span>
           </button>
         </nav>
       </aside>
