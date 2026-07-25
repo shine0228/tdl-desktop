@@ -147,11 +147,16 @@ button:disabled {
 /* App Shell - Modern 3-Column Layout */
 .app-shell {
   display: grid;
-  grid-template-columns: 260px 1fr 380px;
+  grid-template-columns: 260px minmax(0, 1fr) 380px;
   height: 100vh;
   background: var(--bg-main);
   overflow: hidden;
   margin: 0;
+  transition: grid-template-columns 0.2s ease;
+}
+
+.app-shell.sidebar-collapsed {
+  grid-template-columns: 72px minmax(0, 1fr) 380px;
 }
 
 .app-sidebar {
@@ -160,6 +165,7 @@ button:disabled {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  overflow: hidden;
 }
 
 .app-status-panel {
@@ -174,13 +180,50 @@ button:disabled {
 }
 
 .sidebar-header {
-  padding: 32px 24px;
+  padding: 28px 18px 24px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
 }
 
 .sidebar-header h1 {
   font-size: 20px;
   color: var(--text-main);
   margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-toggle {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background: white;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  transition: all 0.2s ease;
+}
+
+.sidebar-toggle:hover {
+  background: var(--bg-muted);
+  color: var(--text-main);
+}
+
+.app-sidebar.collapsed .sidebar-header {
+  padding: 28px 16px 24px;
+  justify-content: center;
+}
+
+.app-sidebar.collapsed .sidebar-header h1 {
+  display: none;
 }
 
 .nav-menu {
@@ -204,6 +247,32 @@ button:disabled {
   background: transparent;
   text-align: left;
   transition: all 0.2s ease;
+  min-width: 0;
+}
+
+.nav-item svg {
+  flex: 0 0 auto;
+}
+
+.nav-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-sidebar.collapsed .nav-menu {
+  padding: 0 12px;
+}
+
+.app-sidebar.collapsed .nav-item {
+  justify-content: center;
+  gap: 0;
+  padding: 12px;
+}
+
+.app-sidebar.collapsed .nav-label {
+  display: none;
 }
 
 .nav-item:hover {
