@@ -1156,7 +1156,6 @@ function App() {
             type="button"
             onClick={() => setSidebarCollapsed((current) => !current)}
             aria-label={sidebarToggleLabel}
-            aria-pressed={sidebarCollapsed}
             title={sidebarToggleLabel}
           >
             {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
@@ -1170,7 +1169,7 @@ function App() {
             onClick={() => setMode("links")}
             aria-label={t("linkDownload")}
             aria-current={mode === "links" ? "page" : undefined}
-            title={t("linkDownload")}
+            title={sidebarCollapsed ? t("linkDownload") : undefined}
           >
             <LinkIcon size={18} />
             <span className="nav-label">{t("linkDownload")}</span>
@@ -1181,7 +1180,7 @@ function App() {
             onClick={() => setMode("json")}
             aria-label={t("jsonImport")}
             aria-current={mode === "json" ? "page" : undefined}
-            title={t("jsonImport")}
+            title={sidebarCollapsed ? t("jsonImport") : undefined}
           >
             <FileJson size={18} />
             <span className="nav-label">{t("jsonImport")}</span>
@@ -1192,7 +1191,7 @@ function App() {
             onClick={() => setMode("chat")}
             aria-label={t("chatBrowse")}
             aria-current={mode === "chat" ? "page" : undefined}
-            title={t("chatBrowse")}
+            title={sidebarCollapsed ? t("chatBrowse") : undefined}
           >
             <Bot size={18} />
             <span className="nav-label">{t("chatBrowse")}</span>
@@ -1203,7 +1202,7 @@ function App() {
             onClick={() => setMode("history")}
             aria-label={t("taskHistory")}
             aria-current={mode === "history" ? "page" : undefined}
-            title={t("taskHistory")}
+            title={sidebarCollapsed ? t("taskHistory") : undefined}
           >
             <ListChecks size={18} />
             <span className="nav-label">{t("taskHistory")}</span>
@@ -1214,7 +1213,7 @@ function App() {
             onClick={() => setMode("docs")}
             aria-label={t("operationDoc")}
             aria-current={mode === "docs" ? "page" : undefined}
-            title={t("operationDoc")}
+            title={sidebarCollapsed ? t("operationDoc") : undefined}
           >
             <File size={18} />
             <span className="nav-label">{t("operationDoc")}</span>
@@ -1225,7 +1224,7 @@ function App() {
             onClick={() => setMode("settings")}
             aria-label={t("settings")}
             aria-current={mode === "settings" ? "page" : undefined}
-            title={t("settings")}
+            title={sidebarCollapsed ? t("settings") : undefined}
           >
             <SlidersHorizontal size={18} />
             <span className="nav-label">{t("settings")}</span>
