@@ -4,7 +4,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 
 export default tseslint.config(
   {
-    ignores: ["dist", "node_modules", "src-tauri/target", "release", ".playwright-cli"],
+    ignores: ["dist", "node_modules", "src-tauri/target", "release", "output", ".playwright-cli"],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
